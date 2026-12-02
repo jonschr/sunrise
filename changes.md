@@ -4,6 +4,10 @@ Release history starts with 0.2.0. Earlier development commits are not backfille
 
 ## Unreleased
 
+## 0.3.41 — 2026-12-02
+
+- Force native update discovery during requested and hourly checks even when premium updaters rewrite the shared cache timestamp. Preserve cached offers on provider failures and the existing refresh cooldown.
+
 ## 0.3.40 — 2026-11-17
 
 - Complete a negotiated diagnostic follow-up after five minutes even when a single captured fatal does not repeat. Send the checked snapshot time separately from occurrence times; retain legacy coalescing, opt-outs, locks and provider backoff.

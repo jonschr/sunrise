@@ -41,7 +41,7 @@ jobs:
           wp --path="$RUNNER_TEMP/wordpress" config set WP_ENVIRONMENT_TYPE local
           wp --path="$RUNNER_TEMP/wordpress" config set SUNRISE_TEST_SITE true --raw
           wp --path="$RUNNER_TEMP/wordpress" config set DISABLE_WP_CRON true --raw
-          wp --path="$RUNNER_TEMP/wordpress" core install --url=http://sunrise-fixture.localhost --title=Fixture --admin_user=fixture --admin_password=fixture-only-password --admin_email=fixture@example.invalid --skip-email
+          wp --path="$RUNNER_TEMP/wordpress" core install --url=http://test-sunrise-fixture.localhost --title="test Sunrise fixture" --admin_user=fixture --admin_password=fixture-only-password --admin_email=fixture@example.invalid --skip-email
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/wordpress/wp-content/plugins/sunrise"
           wp --path="$RUNNER_TEMP/wordpress" plugin activate sunrise
           wp --path="$RUNNER_TEMP/wordpress" --user=1 eval-file tests/seed-ci.php

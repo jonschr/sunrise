@@ -242,17 +242,10 @@ function execute_task( $task ) {
 		update_option( 'sunrise_last_refresh', time(), false );
 		agent_prepare_update_providers();
 		plugin_update_check( true );
-		foreach ( array( 'core', 'plugins', 'themes' ) as $type ) {
-			$cached = get_site_transient( 'update_' . $type );
-			if ( is_object( $cached ) ) {
-				$cached = clone $cached;
-				$cached->last_checked = 0;
-				set_site_transient( 'update_' . $type, $cached );
-			}
-		}
-		wp_version_check();
-		wp_update_plugins();
-		wp_update_themes();
+		// Premium transient filters can rewrite last_checked; use native force checks instead.
+		wp_version_check( array(), true );
+		wp_update_plugins( array( 'sunrise_refresh' => true ) );
+		wp_update_themes( array( 'sunrise_refresh' => true ) );
 		return array( 'code' => 'refresh_attempted', 'message' => __( 'Update checks attempted. Provider caches and network failures can leave availability unknown or stale.', 'sunrise' ) );
 	}
 	if ( 'auto_updates' === $task['action'] ) {
