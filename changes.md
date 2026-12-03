@@ -4,6 +4,11 @@ Release history starts with 0.2.0. Earlier development commits are not backfille
 
 ## Unreleased
 
+## 0.3.42 — 2026-12-02
+
+- Monitor newly granted administrator access after a negotiated initial baseline. Report new administrators, promotions and equivalent persisted capabilities without collecting passwords or user email addresses.
+- Deliver bounded administrator-change metadata in the background with immutable retries and periodic reconciliation. Existing update and single-site behavior is retained.
+
 ## 0.3.41 — 2026-12-02
 
 - Force native update discovery during requested and hourly checks even when premium updaters rewrite the shared cache timestamp. Preserve cached offers on provider failures and the existing refresh cooldown.

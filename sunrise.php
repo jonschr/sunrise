@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sunrise
  * Description: Authenticated site update management and monitoring.
- * Version: 0.3.41
+ * Version: 0.3.42
  * Plugin URI: https://github.com/jonschr/sunrise
  * Update URI: https://github.com/jonschr/sunrise
  * Requires at least: 6.6
@@ -16,7 +16,7 @@ namespace Sunrise;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.3.41';
+const VERSION = '0.3.42';
 
 // Discard old cached WordPress.org collisions before the release checker adds its verified source.
 add_filter( 'site_transient_update_plugins', function ( $updates ) {
@@ -40,6 +40,7 @@ if ( is_multisite() ) {
 require_once __DIR__ . '/includes/identity.php';
 require_once __DIR__ . '/includes/policy.php';
 require_once __DIR__ . '/includes/agent.php';
+require_once __DIR__ . '/includes/administrator-access.php';
 require_once __DIR__ . '/includes/background-context.php';
 require_once __DIR__ . '/includes/agent-wake.php';
 require_once __DIR__ . '/includes/errors.php';
@@ -76,6 +77,7 @@ register_deactivation_hook( __FILE__, function () {
 	wp_unschedule_hook( 'sunrise_check_in' );
 	wp_unschedule_hook( 'sunrise_wake_check_in' );
 	wp_clear_scheduled_hook( 'sunrise_error_report' );
+	wp_clear_scheduled_hook( 'sunrise_administrator_report' );
 	delete_option( 'sunrise_error_report_retry_at' );
 	foreach ( get_option( 'sunrise_job_ids', array() ) as $id ) {
 		wp_clear_scheduled_hook( 'sunrise_run_job', array( $id ) );

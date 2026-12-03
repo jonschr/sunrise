@@ -1,8 +1,8 @@
 {
   "name": "Sunrise",
-  "version": "0.3.41",
+  "version": "0.3.42",
   "homepage": "https://github.com/jonschr/sunrise",
-  "download_url": "https://github.com/jonschr/sunrise/releases/download/v0.3.41/sunrise.zip",
+  "download_url": "https://github.com/jonschr/sunrise/releases/download/v0.3.42/sunrise.zip",
   "requires": "6.6",
   "requires_php": "7.4",
   "icons": {
@@ -10,6 +10,6 @@
   },
   "sections": {
     "description": "Authenticated site update management and monitoring.",
-    "changelog": "<h4>0.3.41</h4><ul><li>Force native update discovery during requested and hourly checks even when premium providers rewrite the shared cache timestamp.</li><li>Preserve refresh cooldowns, installation safeguards and cached offers on provider failures.</li></ul>"
+    "changelog": "<h4>0.3.42</h4><ul><li>Report new administrator-level users for review in Sunrise Control after an initial baseline, including existing users promoted into administrator-level access.</li><li>Retain bounded reporting, retry safety and compatibility with older Control versions.</li></ul>"
   }
 }

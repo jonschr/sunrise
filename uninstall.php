@@ -20,8 +20,9 @@ wp_unschedule_hook( 'sunrise_check_in' );
 wp_unschedule_hook( 'sunrise_wake_check_in' );
 	wp_clear_scheduled_hook( 'sunrise_error_report' );
 	delete_option( 'sunrise_error_report_retry_at' );
+	wp_clear_scheduled_hook( 'sunrise_administrator_report' );
 delete_metadata( 'user', 0, 'sunrise_file_pruned_at', '', true );
-foreach ( array( 'sunrise_changelog_cache_', 'sunrise_manual_update_', 'sunrise_manual_guard_', 'sunrise_job_', 'sunrise_routine_check_in_', 'sunrise_connections_', 'sunrise_snapshot_', 'sunrise_error_ack_', 'sunrise_last_job_', 'sunrise_database_job_', 'sunrise_migration_nonce_', '_transient_sunrise_notice_', '_transient_timeout_sunrise_notice_' ) as $prefix ) {
+foreach ( array( 'sunrise_administrator_', 'sunrise_changelog_cache_', 'sunrise_manual_update_', 'sunrise_manual_guard_', 'sunrise_job_', 'sunrise_routine_check_in_', 'sunrise_connections_', 'sunrise_snapshot_', 'sunrise_error_ack_', 'sunrise_last_job_', 'sunrise_database_job_', 'sunrise_migration_nonce_', '_transient_sunrise_notice_', '_transient_timeout_sunrise_notice_' ) as $prefix ) {
 	$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) );
 	foreach ( $names as $name ) {
 		delete_option( $name );

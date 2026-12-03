@@ -169,7 +169,7 @@ function agent_http( $path, $data, $state, $method = 'POST', $identity_required 
 		$remote_code = isset( $body['error']['code'] ) && is_string( $body['error']['code'] ) && preg_match( '/^[a-z_]{1,80}$/D', $body['error']['code'] ) ? $body['error']['code'] : null;
 		agent_log( 'request_rejected', array( 'endpoint' => $endpoint, 'method' => $method, 'status' => $code, 'remote_code' => $remote_code ) );
 		$error_data = array( 'status' => $code, 'remote_code' => $remote_code, 'retry_after' => max( 60, (int) wp_remote_retrieve_header( $response, 'retry-after' ) ) );
-		if ( 'sequence_conflict' === $remote_code && isset( $body['error']['server_sequence'] ) && is_int( $body['error']['server_sequence'] ) && $body['error']['server_sequence'] >= 0 ) { $error_data['server_sequence'] = $body['error']['server_sequence']; }
+		if ( in_array( $remote_code, array( 'sequence_conflict', 'administrator_sequence_conflict' ), true ) && isset( $body['error']['server_sequence'] ) && is_int( $body['error']['server_sequence'] ) && $body['error']['server_sequence'] >= 0 ) { $error_data['server_sequence'] = $body['error']['server_sequence']; }
 		return new \WP_Error( 'sunrise_agent_http', 'Central service rejected the request.', $error_data );
 	}
 	return $body;
@@ -800,6 +800,7 @@ function agent_check_in( $routine = false, $allow_recovery = true ) {
 		if ( isset( $state['pending_report']['site_profile'] ) ) { $state['site_profile_hash'] = hash( 'sha256', wp_json_encode( $state['pending_report']['site_profile'] ) ); }
 		$state['error_followups_supported'] = isset( $response['error_followups'] ) && true === $response['error_followups'];
 		$state['errors_supported'] = isset( $response['error_reports'] ) && true === $response['error_reports'];
+		$state['administrator_access_supported'] = ! empty( $response['administrator_access'] );
 		$state['error_details_supported'] = isset( $response['error_details'] ) && true === $response['error_details'];
 		$state['error_context_supported'] = isset( $response['error_context'] ) && true === $response['error_context'];
 		$license_refreshed = false;
@@ -808,6 +809,8 @@ function agent_check_in( $routine = false, $allow_recovery = true ) {
 		unset( $state['pending_report'] );
 		if ( ! agent_store( $state ) ) { return new \WP_Error( 'sunrise_agent_storage', 'Could not persist applied policy.' ); }
 		delete_option( 'sunrise_control_reauth_required' );
+		$administrator_result = administrator_report( $state );
+		if ( is_wp_error( $administrator_result ) ) { $error = $administrator_result->get_error_data();$wait = is_array( $error ) ? max( 60, (int) ( $error['retry_after'] ?? 60 ) ) : 60;update_option( 'sunrise_administrator_retry_at', time() + $wait, false );administrator_queue_report( $wait ); }
 		return array( 'profile_pending' => $changelogs_pending || $contacts_pending || $management_pending || $updater_status_pending || ( ! empty( $state['php_versions'] ) && empty( $state['reported_php_version'] ) ) || ( ! empty( $state['wake_requests'] ) && empty( $state['wake_registered'] ) ) || ( ! empty( $state['site_profiles'] ) && empty( $state['site_profile_hash'] ) ) || ( ! empty( $state['update_failures'] ) && empty( $state['update_failure_hash'] ) ), 'site_id' => $state['site_id'], 'policy_generation' => $applied['generation'], 'receipt_sequence' => $state['sequence'], 'refreshed' => agent_refresh_inventory( $refresh, $state ), 'license_refreshed' => $license_refreshed, 'work_available' => $state['update_jobs'] && ! empty( $response['work_available'] ) );
 	} finally {
 		wp_set_current_user( $previous );
